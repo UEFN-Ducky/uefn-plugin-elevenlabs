@@ -35,14 +35,20 @@ _VOICE_TTL_SECONDS = 60.0
 
 
 def _api_key() -> str:
-    from backend.agent.secrets import get_key
+    try:
+        from backend.plugin_api import get_key
+    except ImportError:  # app older than backend.plugin_api
+        from backend.agent.secrets import get_key
 
     return (get_key(SECRET_KEY) or "").strip()
 
 
 def _model_id() -> str:
     try:
-        from frontend.ui_web.plugin_host_api import prefs_plugin_get
+        try:
+            from backend.plugin_api import prefs_plugin_get
+        except ImportError:  # app older than backend.plugin_api
+            from frontend.ui_web.plugin_host_api import prefs_plugin_get
 
         chosen = str((prefs_plugin_get(PLUGIN_ID) or {}).get("model_id") or "").strip()
     except Exception:  # noqa: BLE001 — prefs are best-effort
